@@ -17,7 +17,7 @@ h1{font-size:20px}
 .tab.active{border-color:#ffb86c;background:#fff8ec}
 .skin-select{background:#fff;padding:12px;border-radius:16px;margin-bottom:16px}
 .skin-row{display:flex;gap:8px;margin-top:10px}
-.skin-item{flex:1;text-align:center;padding:8px;border:2px solid transparent;border-radius:12px;cursor:pointer;background:#fdf5ea}
+.skin-item{flex:1;text-align:center;padding:8px;border:2px solid transparent;border-radius:12px;cursor:pointer;background:#fdf5ea;font-size:13px}
 .skin-item.selected{border-color:#ff8844;background:#ffe8d8}
 .mole-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .mole-card{background:#fff;border-radius:20px;padding:12px;position:relative;overflow:hidden}
@@ -66,14 +66,9 @@ h1{font-size:20px}
 </div>
 
 <div class="skin-select">
-  <div>地鼠形象</div>
+  <div>每个项目可单独换图标</div>
   <div style="margin-top:10px">
     <button id="soundToggle" class="btn sec" type="button">声音：开</button>
-  </div>
-  <div class="skin-row">
-    <div class="skin-item" data-skin="white">奶白鼠</div>
-    <div class="skin-item" data-skin="green">绿头巾鼠</div>
-    <div class="skin-item" data-skin="orange">奶橘鼠</div>
   </div>
 </div>
 
@@ -138,7 +133,6 @@ h1{font-size:20px}
 
 <script>
 const STORAGE_KEY = "moleCounterData";
-const SKIN_KEY = "moleSkin";
 const SOUND_KEY = "moleSoundOn";
 let soundOn = localStorage.getItem(SOUND_KEY) !== "0";
 let audioCtx = null;
@@ -147,6 +141,11 @@ const skinImages = {
   white: "white.png",
   green: "green.png",
   orange: "orange.png"
+};
+const skinNames = {
+  white: "奶白",
+  green: "绿头巾",
+  orange: "奶橘"
 };
 
 function getAudioCtx(){
@@ -178,22 +177,28 @@ function playSoftCount(){
 }
 
 let state = loadData();
-let currentSkin = localStorage.getItem(SKIN_KEY) || "white";
 let statType = "day";
 let statDate = new Date();
+
+function normalizeState(data){
+  if(!data || !Array.isArray(data.items) || !data.records) {
+    return {items:[], records:{}};
+  }
+  data.items = data.items.map(it => ({
+    id: String(it.id ?? Date.now() + Math.random()),
+    name: String(it.name ?? "计数"),
+    skin: skinImages[it.skin] ? it.skin : "white"
+  }));
+  return data;
+}
 
 function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 function loadData(){
   try{
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if(parsed && Array.isArray(parsed.items) && parsed.records) return parsed;
+    return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));
+  }catch{
     return {items:[], records:{}};
-  }catch{ return {items:[], records:{}}; }
-}
-function saveSkin(s){
-  currentSkin = s;
-  localStorage.setItem(SKIN_KEY, s);
-  renderSkinSelect();
+  }
 }
 function pad(n){ return String(n).padStart(2,"0"); }
 function getDayKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
@@ -207,11 +212,6 @@ function esc(s){
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 }
-function renderSkinSelect(){
-  document.querySelectorAll(".skin-item").forEach(el=>{
-    el.classList.toggle("selected", el.dataset.skin === currentSkin);
-  });
-}
 function renderMoleList(){
   const wrap = document.getElementById("moleList");
   wrap.innerHTML = "";
@@ -220,6 +220,7 @@ function renderMoleList(){
   state.items.forEach((it, idx)=>{
     const today = state.records[dayKey]?.[it.id] || 0;
     const total = Object.values(state.records).reduce((s,rec)=>s+(rec[it.id]||0),0);
+    const currentSkin = skinImages[it.skin] ? it.skin : "white";
     const card = document.createElement("div");
     card.className = "mole-card";
     card.innerHTML = `
@@ -231,6 +232,13 @@ function renderMoleList(){
       <div class="info">
         <div class="name">${esc(it.name)}</div>
         <div class="count-line">今日 ${today} / 累计 ${total}</div>
+      </div>
+      <div class="skin-row">
+        ${Object.keys(skinImages).map(key => `
+          <div class="skin-item ${key === currentSkin ? "selected" : ""}" data-skin-idx="${idx}" data-skin="${key}">
+            ${skinNames[key]}
+          </div>
+        `).join("")}
       </div>
       <div class="ctrl-row">
         <button class="btnEdit" data-idx="${idx}">编辑</button>
@@ -271,6 +279,18 @@ function renderMoleList(){
     };
   });
 
+  document.querySelectorAll("[data-skin-idx]").forEach(el=>{
+    el.onclick = (e)=>{
+      e.stopPropagation();
+      const idx = Number(el.dataset.skinIdx);
+      const skin = el.dataset.skin;
+      if(!state.items[idx]) return;
+      state.items[idx].skin = skin;
+      saveData();
+      renderMoleList();
+    };
+  });
+
   document.querySelectorAll(".btnEdit").forEach(b=>b.onclick=()=>openEdit(Number(b.dataset.idx)));
   document.querySelectorAll(".btnClearDay").forEach(b=>b.onclick=()=>clearDay(Number(b.dataset.idx)));
   document.querySelectorAll(".btnDel").forEach(b=>b.onclick=()=>delItem(Number(b.dataset.idx)));
@@ -283,7 +303,11 @@ function closeAdd(){ document.getElementById("modalAdd").classList.add("hidden")
 function confirmAdd(){
   const name = document.getElementById("inputNewName").value.trim();
   if(!name) return;
-  state.items.push({id:Date.now().toString(), name});
+  state.items.push({
+    id: Date.now().toString(),
+    name,
+    skin: "white"
+  });
   saveData(); closeAdd(); renderMoleList();
 }
 let editingIdx = null;
@@ -373,10 +397,6 @@ function switchView(name){
   if(name === "stat") renderStat();
 }
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchView(t.dataset.view));
-document.querySelectorAll(".skin-item").forEach(el=>el.onclick=()=>{
-  saveSkin(el.dataset.skin);
-  renderMoleList();
-});
 document.getElementById("btnAdd").onclick = openAdd;
 document.getElementById("modalAddCancel").onclick = closeAdd;
 document.getElementById("modalAddOk").onclick = confirmAdd;
@@ -403,8 +423,7 @@ document.getElementById("fileImport").onchange = async e=>{
   const f = e.target.files[0];
   if(!f) return;
   const txt = await f.text();
-  const parsed = JSON.parse(txt);
-  if(!parsed || !Array.isArray(parsed.items) || !parsed.records) throw new Error("备份格式不对");
+  const parsed = normalizeState(JSON.parse(txt));
   state = parsed;
   saveData(); renderMoleList(); renderStat();
   document.getElementById("modalBackup").classList.add("hidden");
@@ -418,7 +437,6 @@ soundToggle.onclick = ()=>{
   updateSoundBtn();
 };
 updateSoundBtn();
-renderSkinSelect();
 renderMoleList();
 </script>
 </body>
