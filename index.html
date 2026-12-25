@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>打地鼠计数器</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -21,16 +21,19 @@ h1{font-size:20px}
 .skin-item.selected{border-color:#ff8844;background:#ffe8d8}
 .mole-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .mole-card{background:#fff;border-radius:20px;padding:12px;position:relative;overflow:hidden}
-.mole-wrap{height:140px;display:flex;align-items:center;justify-content:center;position:relative}
-.mole{width:100px;height:100px;cursor:pointer;transform-origin:center;transition:transform .15s ease}
-.mole.hit{animation:hit .35s ease}
-.hammer{position:absolute;width:70px;height:70px;top:10px;right:10px;pointer-events:none;transform-origin:bottom left;transition:transform .2s ease}
-.hammer.swing{animation:swingHammer .3s ease}
-@keyframes swingHammer{0%{transform:rotate(-20deg)}50%{transform:rotate(55deg)}100%{transform:rotate(-20deg)}}
-@keyframes hit{0%{transform:translateY(0)}40%{transform:translateY(-18px)}100%{transform:translateY(0)}}
+.mole-wrap{height:150px;display:flex;align-items:center;justify-content:center;position:relative}
+.mole{width:132px;height:132px;cursor:pointer;transform-origin:center bottom;-webkit-tap-highlight-color:transparent;user-select:none}
+.mole img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.mole.hit{animation:moleTap .32s ease}
+@keyframes moleTap{
+  0%{transform:scale(1)}
+  35%{transform:scale(0.92) translateY(5px)}
+  70%{transform:scale(1.04) translateY(-3px)}
+  100%{transform:scale(1)}
+}
 .plus-popup{position:absolute;color:#ff6622;font-weight:bold;font-size:22px;pointer-events:none;animation:floatUp .6s forwards}
 @keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-35px)}}
-.star{position:absolute;width:22px;height:22px;pointer-events:none;animation:starPop .5s forwards;color:#ffcc33}
+.star{position:absolute;width:22px;height:22px;pointer-events:none;animation:starPop .5s forwards;color:#ffcc33;font-size:22px}
 @keyframes starPop{0%{opacity:1;transform:scale(.3)}70%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(0)}}
 .info{margin-top:8px}
 .name{font-weight:bold;font-size:15px}
@@ -64,6 +67,9 @@ h1{font-size:20px}
 
 <div class="skin-select">
   <div>地鼠形象</div>
+  <div style="margin-top:10px">
+    <button id="soundToggle" class="btn sec" type="button">声音：开</button>
+  </div>
   <div class="skin-row">
     <div class="skin-item" data-skin="white">奶白鼠</div>
     <div class="skin-item" data-skin="green">绿头巾鼠</div>
@@ -133,42 +139,43 @@ h1{font-size:20px}
 <script>
 const STORAGE_KEY = "moleCounterData";
 const SKIN_KEY = "moleSkin";
+const SOUND_KEY = "moleSoundOn";
+let soundOn = localStorage.getItem(SOUND_KEY) !== "0";
+let audioCtx = null;
 
-const skins = {
-  white: `<svg viewBox="0 0 100 100">
-    <path d="M14 56 C14 36,30 22,50 22 C70 22,86 36,86 56 C86 76,70 84,50 84 C30 84,14 76,14 56Z" fill="#f7f7f7" stroke="#eeeeee" stroke-width="2"/>
-    <ellipse cx="28" cy="30" rx="11" ry="17" fill="#ffd7df"/>
-    <ellipse cx="72" cy="30" rx="11" ry="17" fill="#ffd7df"/>
-    <circle cx="37" cy="47" r="4.2" fill="#222"/>
-    <circle cx="63" cy="47" r="4.2" fill="#222"/>
-    <circle cx="33" cy="58" r="7" fill="#ffb7c1" opacity="0.65"/>
-    <circle cx="67" cy="58" r="7" fill="#ffb7c1" opacity="0.65"/>
-    <ellipse cx="50" cy="65" rx="5.5" ry="3.2" fill="#ffb7c1"/>
-  </svg>`,
-  green: `<svg viewBox="0 0 100 100">
-    <circle cx="50" cy="55" r="37" fill="#c7a57b"/>
-    <path d="M22 35 Q50 14 78 35" fill="#71c887"/>
-    <circle cx="37" cy="47" r="4" fill="#222"/>
-    <circle cx="63" cy="47" r="4" fill="#222"/>
-    <path d="M41 62 Q50 70 59 62" stroke="#444" stroke-width="2.2" fill="none"/>
-    <rect x="43" y="60" width="4.5" height="5.5" rx="2" fill="#fff"/>
-    <rect x="52.5" y="60" width="4.5" height="5.5" rx="2" fill="#fff"/>
-    <ellipse cx="50" cy="67" rx="3" ry="2" fill="#ff7788"/>
-  </svg>`,
-  orange: `<svg viewBox="0 0 100 100">
-    <circle cx="50" cy="55" r="37" fill="#ffc789"/>
-    <path d="M35 47 Q39 44,43 47" stroke="#333" stroke-width="2.4" fill="none"/>
-    <path d="M57 47 Q61 44,65 47" stroke="#333" stroke-width="2.4" fill="none"/>
-    <path d="M40 61 Q50 68 60 61" stroke="#654321" stroke-width="2.6" fill="none"/>
-    <circle cx="31" cy="57" r="6" fill="#ff9e6a" opacity="0.55"/>
-    <circle cx="69" cy="57" r="6" fill="#ff9e6a" opacity="0.55"/>
-  </svg>`
+const skinImages = {
+  white: "white.png",
+  green: "green.png",
+  orange: "orange.png"
 };
 
-const hammerSvg = `<svg viewBox="0 0 80 80">
-  <path d="M12 68 L38 32" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/>
-  <rect x="34" y="16" width="26" height="18" rx="4" fill="#555"/>
-</svg>`;
+function getAudioCtx(){
+  if(!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(AC) audioCtx = new AC();
+  }
+  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playSoftCount(){
+  if(!soundOn) return;
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(620, t);
+  osc.frequency.exponentialRampToValueAtTime(520, t + 0.12);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.10, t + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.18);
+}
 
 let state = loadData();
 let currentSkin = localStorage.getItem(SKIN_KEY) || "white";
@@ -183,31 +190,28 @@ function loadData(){
     return {items:[], records:{}};
   }catch{ return {items:[], records:{}}; }
 }
-function saveSkin(s){ currentSkin=s; localStorage.setItem(SKIN_KEY,s); renderSkinSelect(); }
-
+function saveSkin(s){
+  currentSkin = s;
+  localStorage.setItem(SKIN_KEY, s);
+  renderSkinSelect();
+}
 function pad(n){ return String(n).padStart(2,"0"); }
-function getDayKey(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
-function getMonthKey(d){ return `${d.getFullYear()}-${pad(d.getMonth()+1)}`; }
-function getYearKey(d){ return String(d.getFullYear()); }
-
+function getDayKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
 function addRecord(itemId, dateKey, delta){
   if(!state.records[dateKey]) state.records[dateKey] = {};
   state.records[dateKey][itemId] = (state.records[dateKey][itemId] || 0) + delta;
   saveData();
 }
-
 function esc(s){
   return String(s ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[c]));
 }
-
 function renderSkinSelect(){
   document.querySelectorAll(".skin-item").forEach(el=>{
     el.classList.toggle("selected", el.dataset.skin === currentSkin);
   });
 }
-
 function renderMoleList(){
   const wrap = document.getElementById("moleList");
   wrap.innerHTML = "";
@@ -216,13 +220,13 @@ function renderMoleList(){
   state.items.forEach((it, idx)=>{
     const today = state.records[dayKey]?.[it.id] || 0;
     const total = Object.values(state.records).reduce((s,rec)=>s+(rec[it.id]||0),0);
-
     const card = document.createElement("div");
     card.className = "mole-card";
     card.innerHTML = `
       <div class="mole-wrap">
-        <div class="mole" data-idx="${idx}">${skins[currentSkin]}</div>
-        <div class="hammer">${hammerSvg}</div>
+        <div class="mole" data-idx="${idx}">
+          <img src="${skinImages[currentSkin]}" alt="地鼠">
+        </div>
       </div>
       <div class="info">
         <div class="name">${esc(it.name)}</div>
@@ -240,13 +244,12 @@ function renderMoleList(){
     m.onclick = ()=>{
       const idx = Number(m.dataset.idx);
       const item = state.items[idx];
-      const dayKey = getDayKey(new Date());
-      addRecord(item.id, dayKey, 1);
+      addRecord(item.id, getDayKey(new Date()), 1);
+      playSoftCount();
 
-      const card = m.closest(".mole-card");
-      const hammer = card.querySelector(".hammer");
+      m.classList.remove("hit");
+      void m.offsetWidth;
       m.classList.add("hit");
-      hammer.classList.add("swing");
 
       const pop = document.createElement("div");
       pop.className = "plus-popup";
@@ -258,16 +261,12 @@ function renderMoleList(){
         const star = document.createElement("div");
         star.className = "star";
         star.textContent = "✦";
-        star.style.left = `${20 + Math.random()*60}%`;
-        star.style.top = `${20 + Math.random()*60}%`;
+        star.style.left = (20 + Math.random()*60) + "%";
+        star.style.top = (20 + Math.random()*60) + "%";
         m.parentElement.appendChild(star);
         setTimeout(()=>star.remove(),500);
       }
-
-      setTimeout(()=>{
-        m.classList.remove("hit");
-        hammer.classList.remove("swing");
-      },350);
+      setTimeout(()=>m.classList.remove("hit"),320);
       renderMoleList();
     };
   });
@@ -276,7 +275,6 @@ function renderMoleList(){
   document.querySelectorAll(".btnClearDay").forEach(b=>b.onclick=()=>clearDay(Number(b.dataset.idx)));
   document.querySelectorAll(".btnDel").forEach(b=>b.onclick=()=>delItem(Number(b.dataset.idx)));
 }
-
 function openAdd(){
   document.getElementById("inputNewName").value = "";
   document.getElementById("modalAdd").classList.remove("hidden");
@@ -288,7 +286,6 @@ function confirmAdd(){
   state.items.push({id:Date.now().toString(), name});
   saveData(); closeAdd(); renderMoleList();
 }
-
 let editingIdx = null;
 function openEdit(idx){
   editingIdx = idx;
@@ -308,42 +305,37 @@ function confirmEdit(){
   state.records[dayKey][it.id] = newVal;
   saveData(); closeEdit(); renderMoleList();
 }
-
 function clearDay(idx){
   const it = state.items[idx];
   const dayKey = getDayKey(new Date());
   if(state.records[dayKey]) delete state.records[dayKey][it.id];
-  saveData();
-  renderMoleList();
+  saveData(); renderMoleList();
 }
-
 function delItem(idx){
   const it = state.items[idx];
   state.items.splice(idx,1);
   Object.values(state.records).forEach(r=>delete r[it.id]);
   saveData(); renderMoleList();
 }
-
 function renderStat(){
   let title = "";
   let keys = [];
   if(statType === "day"){
-    title = `${statDate.getFullYear()}-${statDate.getMonth()+1}-${statDate.getDate()}`;
+    title = statDate.getFullYear() + "-" + (statDate.getMonth()+1) + "-" + statDate.getDate();
     keys = [getDayKey(statDate)];
   }else if(statType === "month"){
-    title = `${statDate.getFullYear()} 年 ${statDate.getMonth()+1} 月`;
+    title = statDate.getFullYear() + " 年 " + (statDate.getMonth()+1) + " 月";
     const m = statDate.getMonth(), y = statDate.getFullYear();
     const last = new Date(y, m+1, 0).getDate();
     for(let d=1; d<=last; d++) keys.push(getDayKey(new Date(y,m,d)));
   }else{
-    title = `${statDate.getFullYear()} 年`;
+    title = statDate.getFullYear() + " 年";
     for(let m=0;m<12;m++){
       const last = new Date(statDate.getFullYear(), m+1, 0).getDate();
       for(let d=1; d<=last; d++) keys.push(getDayKey(new Date(statDate.getFullYear(),m,d)));
     }
   }
   document.getElementById("statTitle").textContent = title;
-
   const sum = {};
   let totalAll = 0;
   keys.forEach(k=>{
@@ -353,8 +345,7 @@ function renderStat(){
       totalAll += v;
     });
   });
-
-  document.getElementById("statSummary").textContent = `总计数：${totalAll}`;
+  document.getElementById("statSummary").textContent = "总计数：" + totalAll;
   const listWrap = document.getElementById("statList");
   listWrap.innerHTML = "";
   state.items.forEach(it=>{
@@ -369,23 +360,18 @@ function renderStat(){
     listWrap.appendChild(row);
   });
 }
-
 function shiftStat(delta){
   if(statType === "day") statDate.setDate(statDate.getDate()+delta);
   else if(statType === "month") statDate.setMonth(statDate.getMonth()+delta);
   else statDate.setFullYear(statDate.getFullYear()+delta);
   renderStat();
 }
-
 function switchView(name){
-  document.querySelectorAll(".tab").forEach(t=>{
-    t.classList.toggle("active", t.dataset.view === name);
-  });
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view === name));
   document.getElementById("viewHome").classList.toggle("hidden", name !== "home");
   document.getElementById("viewStat").classList.toggle("hidden", name !== "stat");
   if(name === "stat") renderStat();
 }
-
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchView(t.dataset.view));
 document.querySelectorAll(".skin-item").forEach(el=>el.onclick=()=>{
   saveSkin(el.dataset.skin);
@@ -396,7 +382,6 @@ document.getElementById("modalAddCancel").onclick = closeAdd;
 document.getElementById("modalAddOk").onclick = confirmAdd;
 document.getElementById("modalEditCancel").onclick = closeEdit;
 document.getElementById("modalEditOk").onclick = confirmEdit;
-
 document.getElementById("statPrev").onclick = ()=>shiftStat(-1);
 document.getElementById("statNext").onclick = ()=>shiftStat(1);
 document.querySelectorAll(".stat-type").forEach(b=>b.onclick=()=>{
@@ -404,7 +389,6 @@ document.querySelectorAll(".stat-type").forEach(b=>b.onclick=()=>{
   statDate = new Date();
   renderStat();
 });
-
 document.getElementById("btnBackup").onclick = ()=>document.getElementById("modalBackup").classList.remove("hidden");
 document.getElementById("modalBackupClose").onclick = ()=>document.getElementById("modalBackup").classList.add("hidden");
 document.getElementById("btnExport").onclick = ()=>{
@@ -425,7 +409,15 @@ document.getElementById("fileImport").onchange = async e=>{
   saveData(); renderMoleList(); renderStat();
   document.getElementById("modalBackup").classList.add("hidden");
 };
-
+const soundToggle = document.getElementById("soundToggle");
+function updateSoundBtn(){ soundToggle.textContent = soundOn ? "声音：开" : "声音：关"; }
+soundToggle.onclick = ()=>{
+  soundOn = !soundOn;
+  localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0");
+  if(soundOn) playSoftCount();
+  updateSoundBtn();
+};
+updateSoundBtn();
 renderSkinSelect();
 renderMoleList();
 </script>
