@@ -19,72 +19,86 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
     background: #fbf3e4;
     color: #3a2f22;
-    padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    padding: calc(14px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
   }
   .top {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
   }
-  h1 { font-size: 26px; margin: 0; }
+  h1 { font-size: 22px; margin: 0; }
   button {
-    border: none; border-radius: 14px; padding: 12px 16px;
-    font-size: 17px; font-weight: 700; cursor: pointer;
+    border: none; border-radius: 12px; padding: 9px 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
   }
   .ghost { background: #f2e6d0; color: #4a3b28; }
   .backup { background: #f6b26b; color: #3a2a17; }
-  .tabs { display: flex; gap: 10px; margin: 18px 0 14px; }
+  .tabs { display: flex; gap: 8px; margin: 14px 0 10px; }
   .tabs button {
     flex: 1; background: #fff8ec; border: 2px solid transparent; color: #6b5a42;
   }
   .tabs button.active { border-color: #f0b35e; color: #3a2f22; }
   .panel {
     background: rgba(255,255,255,.65);
-    border-radius: 20px;
-    padding: 16px;
-    margin-bottom: 14px;
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
   }
-  .hint { margin: 0 0 10px; font-size: 18px; }
-  .sound { background: #eee3d1; padding: 9px 14px; border-radius: 999px; font-size: 16px; }
+  .hint { margin: 0 0 8px; font-size: 15px; }
+  .sound { background: #eee3d1; padding: 7px 12px; border-radius: 999px; font-size: 14px; }
   .add {
     width: 100%; background: #8ed98a; color: #1f3d1d;
-    padding: 18px; font-size: 21px; border-radius: 18px;
+    padding: 14px; font-size: 18px; border-radius: 16px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
   }
   .card {
     background: #fffdf7;
-    border-radius: 22px;
-    padding: 18px;
-    margin-top: 16px;
-    box-shadow: 0 6px 18px rgba(120,90,40,.08);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 4px 12px rgba(120,90,40,.08);
+    min-width: 0;
   }
   .card-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
-  .name { font-size: 20px; font-weight: 800; }
-  .count { font-size: 34px; font-weight: 900; margin: 6px 0; }
+  .name {
+    font-size: 15px; font-weight: 800;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mini {
+    padding: 5px 8px; font-size: 12px; border-radius: 8px;
+    background: #f3ead9; flex: 0 0 auto;
+  }
+  .count { font-size: 26px; font-weight: 900; margin: 4px 0; }
   .mole {
-    display: block; width: 100%; max-width: 260px; margin: 8px auto 4px;
+    display: block; width: 100%; max-width: 120px; margin: 2px auto;
     user-select: none; touch-action: manipulation;
     transition: transform .08s ease;
   }
   .mole.tap { transform: scale(.92, .88); }
-  .skins { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .skins { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
   .skins button {
-    padding: 8px 12px; font-size: 14px; border-radius: 999px;
+    padding: 5px 7px; font-size: 12px; border-radius: 999px;
     background: #f1e7d5; color: #4a3b28;
   }
   .skins button.active { background: #4a7c59; color: #fff; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .row button { padding: 9px 12px; font-size: 14px; background: #f3ead9; }
+  .row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .row button { padding: 6px 8px; font-size: 12px; }
   .row .danger { background: #f6d9d4; color: #8a2f24; }
-  .stat-title { font-weight: 800; margin: 12px 0 6px; }
-  .stat-line { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e6dcc9; }
+  .stat-title { font-weight: 800; margin: 10px 0 4px; }
+  .stat-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e6dcc9; font-size: 14px; }
   .hidden { display: none; }
   .plus {
     position: fixed; pointer-events: none; font-weight: 900; color: #ef8a3c;
-    font-size: 26px; animation: fly .7s ease-out forwards;
+    font-size: 22px; animation: fly .7s ease-out forwards;
   }
   @keyframes fly {
     from { opacity: 1; transform: translateY(0) scale(1); }
-    to { opacity: 0; transform: translateY(-55px) scale(1.25); }
+    to { opacity: 0; transform: translateY(-45px) scale(1.2); }
   }
 </style>
 </head>
@@ -105,7 +119,7 @@
       <button class="sound" id="soundBtn" onclick="toggleSound()">声音：开</button>
     </div>
     <button class="add" onclick="addItem()">+ 新增计数项</button>
-    <div id="list"></div>
+    <div class="grid" id="list"></div>
   </div>
 
   <div id="viewStat" class="hidden">
@@ -214,6 +228,20 @@ function editName(id) {
   if (v !== null) { it.name = v.trim() || it.name; save(); }
 }
 
+function setTotalManual(id) {
+  const it = data.items.find(x => x.id === id);
+  const v = prompt("手动设置总个数（非负整数）", String(it.total));
+  if (v === null) return;
+  const n = Math.floor(Number(v));
+  if (!Number.isFinite(n) || n < 0) { alert("请输入 0 或正整数"); return; }
+
+  const diff = n - it.total;
+  it.total = n;
+  const k = todayKey();
+  it.days[k] = Math.max(0, (it.days[k] || 0) + diff);
+  save();
+}
+
 function setSkin(id, skin) {
   const it = data.items.find(x => x.id === id);
   it.skin = skin;
@@ -244,7 +272,7 @@ function count(id, e) {
 }
 
 function clearToday(id) {
-  if (!confirm("清零这个项目今天的计数？")) return;
+  if (!confirm("清零这个项目今天的计数？总数会同步减去今天的数量")) return;
   const it = data.items.find(x => x.id === id);
   it.total -= (it.days[todayKey()] || 0);
   delete it.days[todayKey()];
@@ -255,13 +283,6 @@ function removeItem(id) {
   if (!confirm("删除这个计数项？")) return;
   data.items = data.items.filter(x => x.id !== id);
   save();
-}
-
-function sumBy(pred) {
-  return data.items.reduce((sum, it) => {
-    const v = Object.entries(it.days).filter(([d]) => pred(d)).reduce((a,[,n]) => a + n, 0);
-    return sum + v;
-  }, 0);
 }
 
 function renderStats() {
@@ -289,7 +310,7 @@ function render() {
     card.innerHTML = `
       <div class="card-head">
         <div class="name">${escapeHtml(it.name)}</div>
-        <button class="ghost" onclick="editName('${it.id}')">改名</button>
+        <button class="mini" onclick="editName('${it.id}')">改名</button>
       </div>
       <div class="count">${it.total}</div>
       <img class="mole" src="${IMG[it.skin]}" alt="${it.skin}" data-id="${it.id}">
@@ -297,6 +318,7 @@ function render() {
         ${SKINS.map(s => `<button class="${it.skin===s?'active':''}" onclick="setSkin('${it.id}','${s}')">${s==='white'?'奶白':s==='green'?'绿头巾':'奶橘'}</button>`).join("")}
       </div>
       <div class="row">
+        <button onclick="setTotalManual('${it.id}')">改数</button>
         <button onclick="clearToday('${it.id}')">今日清零</button>
         <button class="danger" onclick="removeItem('${it.id}')">删除</button>
       </div>`;
@@ -342,7 +364,6 @@ document.getElementById("importFile").addEventListener("change", e => {
   r.readAsText(f);
 });
 
-// 内联 manifest，避免多建一个文件
 const manifest = {
   name: "打地鼠计数器",
   short_name: "打地鼠",
