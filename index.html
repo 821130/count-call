@@ -2,442 +2,362 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>打地鼠计数器</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="打地鼠">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fbf3e4">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:#fef6e9;color:#444;padding:12px;padding-bottom:120px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap}
-h1{font-size:20px}
-.btn{border:none;background:#ffb86c;color:#333;padding:8px 12px;border-radius:999px;font-size:14px;cursor:pointer}
-.btn.sec{background:#eee}
-.tabs{display:flex;gap:6px;margin-bottom:16px}
-.tab{flex:1;padding:10px;text-align:center;background:#fff;border-radius:12px;cursor:pointer;border:2px solid transparent}
-.tab.active{border-color:#ffb86c;background:#fff8ec}
-.skin-select{background:#fff;padding:12px;border-radius:16px;margin-bottom:16px}
-.skin-row{display:flex;gap:8px;margin-top:10px}
-.skin-item{flex:1;text-align:center;padding:8px;border:2px solid transparent;border-radius:12px;cursor:pointer;background:#fdf5ea;font-size:13px}
-.skin-item.selected{border-color:#ff8844;background:#ffe8d8}
-.mole-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.mole-card{background:#fff;border-radius:20px;padding:12px;position:relative;overflow:hidden}
-.mole-wrap{height:150px;display:flex;align-items:center;justify-content:center;position:relative}
-.mole{width:132px;height:132px;cursor:pointer;transform-origin:center bottom;-webkit-tap-highlight-color:transparent;user-select:none}
-.mole img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
-.mole.hit{animation:moleTap .32s ease}
-@keyframes moleTap{
-  0%{transform:scale(1)}
-  35%{transform:scale(0.92) translateY(5px)}
-  70%{transform:scale(1.04) translateY(-3px)}
-  100%{transform:scale(1)}
-}
-.plus-popup{position:absolute;color:#ff6622;font-weight:bold;font-size:22px;pointer-events:none;animation:floatUp .6s forwards}
-@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-35px)}}
-.star{position:absolute;width:22px;height:22px;pointer-events:none;animation:starPop .5s forwards;color:#ffcc33;font-size:22px}
-@keyframes starPop{0%{opacity:1;transform:scale(.3)}70%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(0)}}
-.info{margin-top:8px}
-.name{font-weight:bold;font-size:15px}
-.count-line{font-size:13px;color:#666;margin-top:4px}
-.ctrl-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.ctrl-row button{flex:1;padding:6px;font-size:13px;border:none;border-radius:999px;background:#f3f3f3}
-.add-btn{width:100%;padding:14px;margin-top:16px;border:none;border-radius:16px;background:#89dd98;color:#222;font-size:16px;cursor:pointer}
-.stat-box{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
-.stat-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.bar-wrap{height:16px;background:#eee;border-radius:8px;overflow:hidden;margin:4px 0}
-.bar{height:100%;background:#ffb86c}
-.modal-back{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:99}
-.modal{background:#fff;border-radius:20px;padding:18px;width:min(340px,90vw)}
-.modal input{width:100%;padding:10px;border:1px solid #ddd;border-radius:12px;margin:8px 0;font-size:16px}
-.modal-buttons{display:flex;gap:8px;margin-top:12px}
-.modal-buttons button{flex:1;padding:10px;border:none;border-radius:12px}
-.hidden{display:none}
-.export-area{margin-top:12px}
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    background: #fbf3e4;
+    color: #3a2f22;
+    padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  h1 { font-size: 26px; margin: 0; }
+  button {
+    border: none; border-radius: 14px; padding: 12px 16px;
+    font-size: 17px; font-weight: 700; cursor: pointer;
+  }
+  .ghost { background: #f2e6d0; color: #4a3b28; }
+  .backup { background: #f6b26b; color: #3a2a17; }
+  .tabs { display: flex; gap: 10px; margin: 18px 0 14px; }
+  .tabs button {
+    flex: 1; background: #fff8ec; border: 2px solid transparent; color: #6b5a42;
+  }
+  .tabs button.active { border-color: #f0b35e; color: #3a2f22; }
+  .panel {
+    background: rgba(255,255,255,.65);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .hint { margin: 0 0 10px; font-size: 18px; }
+  .sound { background: #eee3d1; padding: 9px 14px; border-radius: 999px; font-size: 16px; }
+  .add {
+    width: 100%; background: #8ed98a; color: #1f3d1d;
+    padding: 18px; font-size: 21px; border-radius: 18px;
+  }
+  .card {
+    background: #fffdf7;
+    border-radius: 22px;
+    padding: 18px;
+    margin-top: 16px;
+    box-shadow: 0 6px 18px rgba(120,90,40,.08);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .name { font-size: 20px; font-weight: 800; }
+  .count { font-size: 34px; font-weight: 900; margin: 6px 0; }
+  .mole {
+    display: block; width: 100%; max-width: 260px; margin: 8px auto 4px;
+    user-select: none; touch-action: manipulation;
+    transition: transform .08s ease;
+  }
+  .mole.tap { transform: scale(.92, .88); }
+  .skins { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .skins button {
+    padding: 8px 12px; font-size: 14px; border-radius: 999px;
+    background: #f1e7d5; color: #4a3b28;
+  }
+  .skins button.active { background: #4a7c59; color: #fff; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row button { padding: 9px 12px; font-size: 14px; background: #f3ead9; }
+  .row .danger { background: #f6d9d4; color: #8a2f24; }
+  .stat-title { font-weight: 800; margin: 12px 0 6px; }
+  .stat-line { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e6dcc9; }
+  .hidden { display: none; }
+  .plus {
+    position: fixed; pointer-events: none; font-weight: 900; color: #ef8a3c;
+    font-size: 26px; animation: fly .7s ease-out forwards;
+  }
+  @keyframes fly {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(-55px) scale(1.25); }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1>打地鼠计数器</h1>
-  <button class="btn" id="btnBackup">备份/恢复</button>
-</header>
-
-<div class="tabs">
-  <div class="tab active" data-view="home">计数</div>
-  <div class="tab" data-view="stat">统计</div>
-</div>
-
-<div class="skin-select">
-  <div>每个项目可单独换图标</div>
-  <div style="margin-top:10px">
-    <button id="soundToggle" class="btn sec" type="button">声音：开</button>
+  <div class="top">
+    <h1>打地鼠计数器</h1>
+    <button class="backup" onclick="backupData()">备份/恢复</button>
   </div>
-</div>
 
-<div id="viewHome">
-  <div id="moleList" class="mole-grid"></div>
-  <button class="add-btn" id="btnAdd">+ 新增计数项</button>
-</div>
-
-<div id="viewStat" class="hidden">
-  <div class="stat-box">
-    <div class="stat-head">
-      <button id="statPrev">上一页</button>
-      <span id="statTitle"></span>
-      <button id="statNext">下一页</button>
-    </div>
-    <div style="display:flex;gap:12px;margin:8px 0">
-      <button class="btn sec stat-type" data-type="day">日</button>
-      <button class="btn sec stat-type" data-type="month">月</button>
-      <button class="btn sec stat-type" data-type="year">年</button>
-    </div>
-    <div id="statSummary"></div>
-    <div id="statList"></div>
+  <div class="tabs">
+    <button id="tabCount" class="active" onclick="showTab('count')">计数</button>
+    <button id="tabStat" onclick="showTab('stat')">统计</button>
   </div>
-</div>
 
-<div id="modalAdd" class="modal-back hidden">
-  <div class="modal">
-    <div>新增计数项</div>
-    <input id="inputNewName" placeholder="例如：喝水、运动">
-    <div class="modal-buttons">
-      <button id="modalAddCancel" style="background:#ddd">取消</button>
-      <button id="modalAddOk" style="background:#89dd98">确定</button>
+  <div id="viewCount">
+    <div class="panel">
+      <p class="hint">每个项目可单独换图标</p>
+      <button class="sound" id="soundBtn" onclick="toggleSound()">声音：开</button>
+    </div>
+    <button class="add" onclick="addItem()">+ 新增计数项</button>
+    <div id="list"></div>
+  </div>
+
+  <div id="viewStat" class="hidden">
+    <div class="panel">
+      <div class="stat-title">今日</div>
+      <div id="todayStat"></div>
+      <div class="stat-title">本月</div>
+      <div id="monthStat"></div>
+      <div class="stat-title">今年</div>
+      <div id="yearStat"></div>
+      <div class="stat-title">总计</div>
+      <div id="totalStat"></div>
     </div>
   </div>
-</div>
 
-<div id="modalEdit" class="modal-back hidden">
-  <div class="modal">
-    <div>编辑名称 / 今日数量</div>
-    <input id="inputEditName">
-    <input id="inputEditVal" type="number">
-    <div class="modal-buttons">
-      <button id="modalEditCancel" style="background:#ddd">取消</button>
-      <button id="modalEditOk" style="background:#ffb86c">保存</button>
-    </div>
-  </div>
-</div>
-
-<div id="modalBackup" class="modal-back hidden">
-  <div class="modal">
-    <div>备份与恢复</div>
-    <div class="export-area">
-      <button id="btnExport" class="btn">导出 JSON</button>
-      <button id="btnImport" class="btn sec">导入 JSON</button>
-      <input type="file" id="fileImport" accept=".json" hidden>
-    </div>
-    <div class="modal-buttons">
-      <button id="modalBackupClose" style="background:#ddd">关闭</button>
-    </div>
-  </div>
-</div>
+  <input type="file" id="importFile" accept="application/json" class="hidden">
 
 <script>
-const STORAGE_KEY = "moleCounterData";
+const KEY = "moleCounterData";
 const SOUND_KEY = "moleSoundOn";
+const SKINS = ["white", "green", "orange"];
+const IMG = {
+  white: "./white.png",
+  green: "./green.png",
+  orange: "./orange.png"
+};
+
+let data = load();
 let soundOn = localStorage.getItem(SOUND_KEY) !== "0";
 let audioCtx = null;
 
-const skinImages = {
-  white: "white.png",
-  green: "green.png",
-  orange: "orange.png"
-};
-const skinNames = {
-  white: "奶白",
-  green: "绿头巾",
-  orange: "奶橘"
-};
-
-function getAudioCtx(){
-  if(!audioCtx){
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if(AC) audioCtx = new AC();
-  }
-  if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-  return audioCtx;
+function todayKey(d = new Date()) {
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function monthKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+}
+function yearKey() {
+  return String(new Date().getFullYear());
 }
 
-function playSoftCount(){
-  if(!soundOn) return;
-  const ctx = getAudioCtx();
-  if(!ctx) return;
-  const t = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(620, t);
-  osc.frequency.exponentialRampToValueAtTime(520, t + 0.12);
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.10, t + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + 0.18);
-}
-
-let state = loadData();
-let statType = "day";
-let statDate = new Date();
-
-function normalizeState(data){
-  if(!data || !Array.isArray(data.items) || !data.records) {
-    return {items:[], records:{}};
-  }
-  data.items = data.items.map(it => ({
-    id: String(it.id ?? Date.now() + Math.random()),
-    name: String(it.name ?? "计数"),
-    skin: skinImages[it.skin] ? it.skin : "white"
+function normalizeState(s) {
+  if (!s || !Array.isArray(s.items)) s = { items: [] };
+  s.items = s.items.map(it => ({
+    id: String(it.id || Math.random().toString(36).slice(2)),
+    name: String(it.name || "计数项"),
+    skin: SKINS.includes(it.skin) ? it.skin : "white",
+    total: Number(it.total) || 0,
+    days: it.days && typeof it.days === "object" ? it.days : {}
   }));
-  return data;
+  return s;
 }
 
-function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-function loadData(){
-  try{
-    return normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)));
-  }catch{
-    return {items:[], records:{}};
-  }
+function load() {
+  try { return normalizeState(JSON.parse(localStorage.getItem(KEY))); }
+  catch { return normalizeState(null); }
 }
-function pad(n){ return String(n).padStart(2,"0"); }
-function getDayKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
-function addRecord(itemId, dateKey, delta){
-  if(!state.records[dateKey]) state.records[dateKey] = {};
-  state.records[dateKey][itemId] = (state.records[dateKey][itemId] || 0) + delta;
-  saveData();
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  render();
 }
-function esc(s){
-  return String(s ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-function renderMoleList(){
-  const wrap = document.getElementById("moleList");
-  wrap.innerHTML = "";
-  const dayKey = getDayKey(new Date());
 
-  state.items.forEach((it, idx)=>{
-    const today = state.records[dayKey]?.[it.id] || 0;
-    const total = Object.values(state.records).reduce((s,rec)=>s+(rec[it.id]||0),0);
-    const currentSkin = skinImages[it.skin] ? it.skin : "white";
-    const card = document.createElement("div");
-    card.className = "mole-card";
-    card.innerHTML = `
-      <div class="mole-wrap">
-        <div class="mole" data-idx="${idx}">
-          <img src="${skinImages[currentSkin]}" alt="地鼠">
-        </div>
-      </div>
-      <div class="info">
-        <div class="name">${esc(it.name)}</div>
-        <div class="count-line">今日 ${today} / 累计 ${total}</div>
-      </div>
-      <div class="skin-row">
-        ${Object.keys(skinImages).map(key => `
-          <div class="skin-item ${key === currentSkin ? "selected" : ""}" data-skin-idx="${idx}" data-skin="${key}">
-            ${skinNames[key]}
-          </div>
-        `).join("")}
-      </div>
-      <div class="ctrl-row">
-        <button class="btnEdit" data-idx="${idx}">编辑</button>
-        <button class="btnClearDay" data-idx="${idx}">今日清零</button>
-        <button class="btnDel" data-idx="${idx}">删除</button>
-      </div>`;
-    wrap.appendChild(card);
-  });
+function beep() {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(620, audioCtx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(520, audioCtx.currentTime + .16);
+    g.gain.setValueAtTime(.11, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + .18);
+    o.connect(g).connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + .19);
+  } catch {}
+}
 
-  document.querySelectorAll(".mole").forEach(m=>{
-    m.onclick = ()=>{
-      const idx = Number(m.dataset.idx);
-      const item = state.items[idx];
-      addRecord(item.id, getDayKey(new Date()), 1);
-      playSoftCount();
-
-      m.classList.remove("hit");
-      void m.offsetWidth;
-      m.classList.add("hit");
-
-      const pop = document.createElement("div");
-      pop.className = "plus-popup";
-      pop.textContent = "+1";
-      m.parentElement.appendChild(pop);
-      setTimeout(()=>pop.remove(),600);
-
-      for(let i=0;i<3;i++){
-        const star = document.createElement("div");
-        star.className = "star";
-        star.textContent = "✦";
-        star.style.left = (20 + Math.random()*60) + "%";
-        star.style.top = (20 + Math.random()*60) + "%";
-        m.parentElement.appendChild(star);
-        setTimeout(()=>star.remove(),500);
-      }
-      setTimeout(()=>m.classList.remove("hit"),320);
-      renderMoleList();
-    };
-  });
-
-  document.querySelectorAll("[data-skin-idx]").forEach(el=>{
-    el.onclick = (e)=>{
-      e.stopPropagation();
-      const idx = Number(el.dataset.skinIdx);
-      const skin = el.dataset.skin;
-      if(!state.items[idx]) return;
-      state.items[idx].skin = skin;
-      saveData();
-      renderMoleList();
-    };
-  });
-
-  document.querySelectorAll(".btnEdit").forEach(b=>b.onclick=()=>openEdit(Number(b.dataset.idx)));
-  document.querySelectorAll(".btnClearDay").forEach(b=>b.onclick=()=>clearDay(Number(b.dataset.idx)));
-  document.querySelectorAll(".btnDel").forEach(b=>b.onclick=()=>delItem(Number(b.dataset.idx)));
-}
-function openAdd(){
-  document.getElementById("inputNewName").value = "";
-  document.getElementById("modalAdd").classList.remove("hidden");
-}
-function closeAdd(){ document.getElementById("modalAdd").classList.add("hidden"); }
-function confirmAdd(){
-  const name = document.getElementById("inputNewName").value.trim();
-  if(!name) return;
-  state.items.push({
-    id: Date.now().toString(),
-    name,
-    skin: "white"
-  });
-  saveData(); closeAdd(); renderMoleList();
-}
-let editingIdx = null;
-function openEdit(idx){
-  editingIdx = idx;
-  const it = state.items[idx];
-  const dayKey = getDayKey(new Date());
-  document.getElementById("inputEditName").value = it.name;
-  document.getElementById("inputEditVal").value = state.records[dayKey]?.[it.id] || 0;
-  document.getElementById("modalEdit").classList.remove("hidden");
-}
-function closeEdit(){ document.getElementById("modalEdit").classList.add("hidden"); }
-function confirmEdit(){
-  const it = state.items[editingIdx];
-  it.name = document.getElementById("inputEditName").value.trim() || it.name;
-  const dayKey = getDayKey(new Date());
-  const newVal = Number(document.getElementById("inputEditVal").value) || 0;
-  state.records[dayKey] = state.records[dayKey] || {};
-  state.records[dayKey][it.id] = newVal;
-  saveData(); closeEdit(); renderMoleList();
-}
-function clearDay(idx){
-  const it = state.items[idx];
-  const dayKey = getDayKey(new Date());
-  if(state.records[dayKey]) delete state.records[dayKey][it.id];
-  saveData(); renderMoleList();
-}
-function delItem(idx){
-  const it = state.items[idx];
-  state.items.splice(idx,1);
-  Object.values(state.records).forEach(r=>delete r[it.id]);
-  saveData(); renderMoleList();
-}
-function renderStat(){
-  let title = "";
-  let keys = [];
-  if(statType === "day"){
-    title = statDate.getFullYear() + "-" + (statDate.getMonth()+1) + "-" + statDate.getDate();
-    keys = [getDayKey(statDate)];
-  }else if(statType === "month"){
-    title = statDate.getFullYear() + " 年 " + (statDate.getMonth()+1) + " 月";
-    const m = statDate.getMonth(), y = statDate.getFullYear();
-    const last = new Date(y, m+1, 0).getDate();
-    for(let d=1; d<=last; d++) keys.push(getDayKey(new Date(y,m,d)));
-  }else{
-    title = statDate.getFullYear() + " 年";
-    for(let m=0;m<12;m++){
-      const last = new Date(statDate.getFullYear(), m+1, 0).getDate();
-      for(let d=1; d<=last; d++) keys.push(getDayKey(new Date(statDate.getFullYear(),m,d)));
-    }
-  }
-  document.getElementById("statTitle").textContent = title;
-  const sum = {};
-  let totalAll = 0;
-  keys.forEach(k=>{
-    const rec = state.records[k] || {};
-    Object.entries(rec).forEach(([id,v])=>{
-      sum[id] = (sum[id]||0) + v;
-      totalAll += v;
-    });
-  });
-  document.getElementById("statSummary").textContent = "总计数：" + totalAll;
-  const listWrap = document.getElementById("statList");
-  listWrap.innerHTML = "";
-  state.items.forEach(it=>{
-    const v = sum[it.id] || 0;
-    const row = document.createElement("div");
-    row.style.margin = "8px 0";
-    row.innerHTML = `
-      <div style="display:flex;justify-content:space-between;font-size:14px">
-        <span>${esc(it.name)}</span><span>${v}</span>
-      </div>
-      <div class="bar-wrap"><div class="bar" style="width:${Math.min(100,v*3)}%"></div></div>`;
-    listWrap.appendChild(row);
-  });
-}
-function shiftStat(delta){
-  if(statType === "day") statDate.setDate(statDate.getDate()+delta);
-  else if(statType === "month") statDate.setMonth(statDate.getMonth()+delta);
-  else statDate.setFullYear(statDate.getFullYear()+delta);
-  renderStat();
-}
-function switchView(name){
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view === name));
-  document.getElementById("viewHome").classList.toggle("hidden", name !== "home");
-  document.getElementById("viewStat").classList.toggle("hidden", name !== "stat");
-  if(name === "stat") renderStat();
-}
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchView(t.dataset.view));
-document.getElementById("btnAdd").onclick = openAdd;
-document.getElementById("modalAddCancel").onclick = closeAdd;
-document.getElementById("modalAddOk").onclick = confirmAdd;
-document.getElementById("modalEditCancel").onclick = closeEdit;
-document.getElementById("modalEditOk").onclick = confirmEdit;
-document.getElementById("statPrev").onclick = ()=>shiftStat(-1);
-document.getElementById("statNext").onclick = ()=>shiftStat(1);
-document.querySelectorAll(".stat-type").forEach(b=>b.onclick=()=>{
-  statType = b.dataset.type;
-  statDate = new Date();
-  renderStat();
-});
-document.getElementById("btnBackup").onclick = ()=>document.getElementById("modalBackup").classList.remove("hidden");
-document.getElementById("modalBackupClose").onclick = ()=>document.getElementById("modalBackup").classList.add("hidden");
-document.getElementById("btnExport").onclick = ()=>{
-  const blob = new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = "mole-counter-backup.json"; a.click();
-  URL.revokeObjectURL(url);
-};
-document.getElementById("btnImport").onclick = ()=>document.getElementById("fileImport").click();
-document.getElementById("fileImport").onchange = async e=>{
-  const f = e.target.files[0];
-  if(!f) return;
-  const txt = await f.text();
-  const parsed = normalizeState(JSON.parse(txt));
-  state = parsed;
-  saveData(); renderMoleList(); renderStat();
-  document.getElementById("modalBackup").classList.add("hidden");
-};
-const soundToggle = document.getElementById("soundToggle");
-function updateSoundBtn(){ soundToggle.textContent = soundOn ? "声音：开" : "声音：关"; }
-soundToggle.onclick = ()=>{
+function toggleSound() {
   soundOn = !soundOn;
   localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0");
-  if(soundOn) playSoftCount();
-  updateSoundBtn();
+  renderSound();
+}
+function renderSound() {
+  document.getElementById("soundBtn").textContent = "声音：" + (soundOn ? "开" : "关");
+}
+
+function addItem() {
+  const name = prompt("计数项名称", "新项目");
+  if (name === null) return;
+  data.items.push({
+    id: Math.random().toString(36).slice(2),
+    name: name.trim() || "新项目",
+    skin: "white",
+    total: 0,
+    days: {}
+  });
+  save();
+}
+
+function editName(id) {
+  const it = data.items.find(x => x.id === id);
+  const v = prompt("修改名称", it.name);
+  if (v !== null) { it.name = v.trim() || it.name; save(); }
+}
+
+function setSkin(id, skin) {
+  const it = data.items.find(x => x.id === id);
+  it.skin = skin;
+  save();
+}
+
+function count(id, e) {
+  const it = data.items.find(x => x.id === id);
+  const k = todayKey();
+  it.total++;
+  it.days[k] = (it.days[k] || 0) + 1;
+  beep();
+
+  const imgEl = e.currentTarget;
+  imgEl.classList.add("tap");
+  setTimeout(() => imgEl.classList.remove("tap"), 110);
+
+  const plus = document.createElement("div");
+  plus.className = "plus";
+  plus.textContent = "+1";
+  const r = imgEl.getBoundingClientRect();
+  plus.style.left = (r.left + r.width/2 - 12) + "px";
+  plus.style.top = (r.top + 10) + "px";
+  document.body.appendChild(plus);
+  setTimeout(() => plus.remove(), 700);
+
+  save();
+}
+
+function clearToday(id) {
+  if (!confirm("清零这个项目今天的计数？")) return;
+  const it = data.items.find(x => x.id === id);
+  it.total -= (it.days[todayKey()] || 0);
+  delete it.days[todayKey()];
+  save();
+}
+
+function removeItem(id) {
+  if (!confirm("删除这个计数项？")) return;
+  data.items = data.items.filter(x => x.id !== id);
+  save();
+}
+
+function sumBy(pred) {
+  return data.items.reduce((sum, it) => {
+    const v = Object.entries(it.days).filter(([d]) => pred(d)).reduce((a,[,n]) => a + n, 0);
+    return sum + v;
+  }, 0);
+}
+
+function renderStats() {
+  const tk = todayKey(), mk = monthKey(), yk = yearKey();
+  document.getElementById("todayStat").innerHTML = data.items.map(it =>
+    `<div class="stat-line"><span>${escapeHtml(it.name)}</span><b>${it.days[tk] || 0}</b></div>`).join("") || "暂无";
+  document.getElementById("monthStat").innerHTML = data.items.map(it =>
+    `<div class="stat-line"><span>${escapeHtml(it.name)}</span><b>${Object.entries(it.days).filter(([d])=>d.startsWith(mk)).reduce((a,[,n])=>a+n,0)}</b></div>`).join("") || "暂无";
+  document.getElementById("yearStat").innerHTML = data.items.map(it =>
+    `<div class="stat-line"><span>${escapeHtml(it.name)}</span><b>${Object.entries(it.days).filter(([d])=>d.startsWith(yk)).reduce((a,[,n])=>a+n,0)}</b></div>`).join("") || "暂无";
+  document.getElementById("totalStat").innerHTML = data.items.map(it =>
+    `<div class="stat-line"><span>${escapeHtml(it.name)}</span><b>${it.total}</b></div>`).join("") || "暂无";
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render() {
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  data.items.forEach(it => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="name">${escapeHtml(it.name)}</div>
+        <button class="ghost" onclick="editName('${it.id}')">改名</button>
+      </div>
+      <div class="count">${it.total}</div>
+      <img class="mole" src="${IMG[it.skin]}" alt="${it.skin}" data-id="${it.id}">
+      <div class="skins">
+        ${SKINS.map(s => `<button class="${it.skin===s?'active':''}" onclick="setSkin('${it.id}','${s}')">${s==='white'?'奶白':s==='green'?'绿头巾':'奶橘'}</button>`).join("")}
+      </div>
+      <div class="row">
+        <button onclick="clearToday('${it.id}')">今日清零</button>
+        <button class="danger" onclick="removeItem('${it.id}')">删除</button>
+      </div>`;
+    list.appendChild(card);
+  });
+  list.querySelectorAll(".mole").forEach(img => {
+    img.addEventListener("click", e => count(img.dataset.id, e));
+  });
+  renderSound();
+  renderStats();
+}
+
+function showTab(t) {
+  document.getElementById("tabCount").classList.toggle("active", t==="count");
+  document.getElementById("tabStat").classList.toggle("active", t==="stat");
+  document.getElementById("viewCount").classList.toggle("hidden", t!=="count");
+  document.getElementById("viewStat").classList.toggle("hidden", t!=="stat");
+}
+
+function backupData() {
+  const choice = prompt("输入 1 导出备份，2 导入恢复", "1");
+  if (choice === "1") {
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "打地鼠备份.json";
+    a.click();
+  } else if (choice === "2") {
+    document.getElementById("importFile").click();
+  }
+}
+document.getElementById("importFile").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      data = normalizeState(JSON.parse(r.result));
+      save();
+      alert("恢复成功");
+    } catch { alert("文件不对"); }
+  };
+  r.readAsText(f);
+});
+
+// 内联 manifest，避免多建一个文件
+const manifest = {
+  name: "打地鼠计数器",
+  short_name: "打地鼠",
+  display: "standalone",
+  start_url: "./",
+  scope: "./",
+  icons: [{ src: "./apple-touch-icon.png", sizes: "180x180", type: "image/png" }]
 };
-updateSoundBtn();
-renderMoleList();
+const manifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type:"application/manifest+json"}));
+const link = document.createElement("link");
+link.rel = "manifest";
+link.href = manifestUrl;
+document.head.appendChild(link);
+
+render();
 </script>
 </body>
 </html>
