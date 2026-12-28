@@ -4,383 +4,476 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>打地鼠计数器</title>
-
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="打地鼠">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#fbf3e4">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+<script>
+const SUPABASE_URL = https://gpvbrwchvcepjoidseif.supabase.co;
+const SUPABASE_PUBLISHABLE_KEY = sb_publishable_7xJS0I9EDwanAW4xL-9Tfw_76rdgWiQ;
 <style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-    background: #fbf3e4;
-    color: #3a2f22;
-    padding: calc(14px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
-  }
-  .top {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  }
-  h1 { font-size: 22px; margin: 0; }
-  button {
-    border: none; border-radius: 12px; padding: 9px 12px;
-    font-size: 15px; font-weight: 700; cursor: pointer;
-  }
-  .ghost { background: #f2e6d0; color: #4a3b28; }
-  .backup { background: #f6b26b; color: #3a2a17; }
-  .tabs { display: flex; gap: 8px; margin: 14px 0 10px; }
-  .tabs button {
-    flex: 1; background: #fff8ec; border: 2px solid transparent; color: #6b5a42;
-  }
-  .tabs button.active { border-color: #f0b35e; color: #3a2f22; }
-  .panel {
-    background: rgba(255,255,255,.65);
-    border-radius: 16px;
-    padding: 12px;
-    margin-bottom: 10px;
-  }
-  .hint { margin: 0 0 8px; font-size: 15px; }
-  .sound { background: #eee3d1; padding: 7px 12px; border-radius: 999px; font-size: 14px; }
-  .add {
-    width: 100%; background: #8ed98a; color: #1f3d1d;
-    padding: 14px; font-size: 18px; border-radius: 16px;
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-    gap: 10px;
-    margin-top: 12px;
-  }
-  .card {
-    background: #fffdf7;
-    border-radius: 16px;
-    padding: 10px;
-    box-shadow: 0 4px 12px rgba(120,90,40,.08);
-    min-width: 0;
-  }
-  .card-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  }
-  .name {
-    font-size: 15px; font-weight: 800;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .mini {
-    padding: 5px 8px; font-size: 12px; border-radius: 8px;
-    background: #f3ead9; flex: 0 0 auto;
-  }
-  .count { font-size: 26px; font-weight: 900; margin: 4px 0; }
-  .mole {
-    display: block; width: 100%; max-width: 120px; margin: 2px auto;
-    user-select: none; touch-action: manipulation;
-    transition: transform .08s ease;
-  }
-  .mole.tap { transform: scale(.92, .88); }
-  .skins { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; }
-  .skins button {
-    padding: 5px 7px; font-size: 12px; border-radius: 999px;
-    background: #f1e7d5; color: #4a3b28;
-  }
-  .skins button.active { background: #4a7c59; color: #fff; }
-  .row { display: flex; gap: 4px; flex-wrap: wrap; }
-  .row button { padding: 6px 8px; font-size: 12px; }
-  .row .danger { background: #f6d9d4; color: #8a2f24; }
-  .stat-title { font-weight: 800; margin: 10px 0 4px; }
-  .stat-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e6dcc9; font-size: 14px; }
-  .hidden { display: none; }
-  .plus {
-    position: fixed; pointer-events: none; font-weight: 900; color: #ef8a3c;
-    font-size: 22px; animation: fly .7s ease-out forwards;
-  }
-  @keyframes fly {
-    from { opacity: 1; transform: translateY(0) scale(1); }
-    to { opacity: 0; transform: translateY(-45px) scale(1.2); }
-  }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  background: #fbf3e4;
+  color: #3a2f22;
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
+}
+.top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+h1 { font-size:26px; margin:0; }
+button {
+  border:0; border-radius:14px; padding:10px 14px;
+  font-size:16px; font-weight:700; background:#e8d9bd; color:#3a2f22;
+}
+button:active { transform: scale(.97); }
+.orange { background:#f2b36b; }
+.green { background:#9ed88b; width:100%; padding:16px; font-size:19px; margin:14px 0; }
+.tabs { display:flex; gap:10px; margin:16px 0; }
+.tabs button { flex:1; background:#f3e7d2; }
+.tabs button.on { outline:3px solid #e0a95f; background:#fff7e8; }
+.note { background:#fff8ec; border-radius:16px; padding:14px; margin:12px 0; }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.card {
+  background:#fff8ec; border-radius:18px; padding:12px;
+  width:calc(50% - 6px); min-width:140px; flex:1 1 calc(50% - 6px);
+  box-shadow:0 2px 8px rgba(90,60,20,.08);
+}
+.card .name { font-weight:800; font-size:16px; word-break:break-all; }
+.card .num { font-size:30px; font-weight:900; margin:6px 0; }
+.card img { width:54px; height:54px; object-fit:contain; cursor:pointer; }
+.card .ops { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.card .ops button { padding:6px 8px; font-size:12px; border-radius:10px; }
+.grid { display:flex; flex-wrap:wrap; gap:12px; }
+.share { background:#e7f0ff; border-radius:16px; padding:14px; margin:12px 0; }
+.share input {
+  width:100%; padding:12px; border:1px solid #d6c7aa; border-radius:12px;
+  font-size:16px; margin:8px 0;
+}
+.hint { font-size:13px; opacity:.75; line-height:1.5; }
+.stats { background:#fff8ec; border-radius:16px; padding:14px; margin-bottom:12px; }
+.hidden { display:none !important; }
+.toast {
+  position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+  background:#3a2f22; color:#fff; padding:10px 14px; border-radius:12px;
+  font-size:14px; max-width:90vw; z-index:9;
+}
 </style>
 </head>
 <body>
-  <div class="top">
-    <h1>打地鼠计数器</h1>
-    <button class="backup" onclick="backupData()">备份/恢复</button>
-  </div>
+<div class="top">
+  <h1>打地鼠计数器</h1>
+  <button class="orange" id="backupBtn">备份/恢复</button>
+</div>
 
-  <div class="tabs">
-    <button id="tabCount" class="active" onclick="showTab('count')">计数</button>
-    <button id="tabStat" onclick="showTab('stat')">统计</button>
-  </div>
+<div class="tabs">
+  <button id="tabCount" class="on">计数</button>
+  <button id="tabStat">统计</button>
+</div>
 
-  <div id="viewCount">
-    <div class="panel">
-      <p class="hint">每个项目可单独换图标</p>
-      <button class="sound" id="soundBtn" onclick="toggleSound()">声音：开</button>
-    </div>
-    <button class="add" onclick="addItem()">+ 新增计数项</button>
-    <div class="grid" id="list"></div>
+<div class="share">
+  <div class="row">
+    <strong>共享房间</strong>
+    <span id="roomState" class="hint">未加入</span>
   </div>
-
-  <div id="viewStat" class="hidden">
-    <div class="panel">
-      <div class="stat-title">今日</div>
-      <div id="todayStat"></div>
-      <div class="stat-title">本月</div>
-      <div id="monthStat"></div>
-      <div class="stat-title">今年</div>
-      <div id="yearStat"></div>
-      <div class="stat-title">总计</div>
-      <div id="totalStat"></div>
+  <div id="shareNo" class="row">
+    <button id="createRoom" class="orange">创建共享房间</button>
+    <input id="roomInput" inputmode="numeric" maxlength="6" placeholder="输入6位房间码">
+    <button id="joinRoom">加入</button>
+  </div>
+  <div id="shareYes" class="hidden">
+    <div class="hint">房间码：<b id="roomCode"></b>　链接：<span id="roomLink"></span></div>
+    <div class="row">
+      <button id="copyLink">复制邀请链接</button>
+      <button id="leaveRoom">退出共享（保留本机）</button>
     </div>
   </div>
+</div>
 
-  <input type="file" id="importFile" accept="application/json" class="hidden">
+<div id="pageCount">
+  <div class="note">
+    <div>每个项目可单独换图标</div>
+    <div class="row" style="margin-top:8px">
+      <button id="soundBtn">声音：开</button>
+      <button id="addItemTop">+ 新增计数项</button>
+    </div>
+  </div>
+  <button class="green" id="addItem">+ 新增计数项</button>
+  <div class="grid" id="list"></div>
+</div>
+
+<div id="pageStat" class="hidden">
+  <div class="stats">
+    <h3>今日</h3><div id="statDay"></div>
+  </div>
+  <div class="stats">
+    <h3>本月</h3><div id="statMonth"></div>
+  </div>
+  <div class="stats">
+    <h3>本年</h3><div id="statYear"></div>
+  </div>
+</div>
+
+<input type="file" id="importFile" accept="application/json" class="hidden">
+<div id="toast" class="toast hidden"></div>
 
 <script>
+const SUPABASE_URL = "https://gpvbrwchvcepjoidseif.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7xJS0I9EDwanAW4xL-9Tfw_76rdgWiQ";
+
 const KEY = "moleCounterData";
 const SOUND_KEY = "moleSoundOn";
-const SKINS = ["white", "green", "orange"];
-const IMG = {
-  white: "./white.png",
-  green: "./green.png",
-  orange: "./orange.png"
-};
+const DEFAULT_ICONS = ["white.png", "green.png", "orange.png"];
 
-let data = load();
-let soundOn = localStorage.getItem(SOUND_KEY) !== "0";
-let audioCtx = null;
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-function todayKey(d = new Date()) {
-  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-}
-function monthKey() {
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
-}
-function yearKey() {
-  return String(new Date().getFullYear());
-}
+let local = loadLocal();
+let room = null;
+let state = null;
+let version = 1;
+let pushing = false;
+let queued = false;
+let channel = null;
 
-function normalizeState(s) {
-  if (!s || !Array.isArray(s.items)) s = { items: [] };
+function uid() {
+  return Math.random().toString(36).slice(2, 10);
+}
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+function now() {
+  return Date.now();
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.add("hidden"), 2200);
+}
+function beep() {
+  if (local.sound === false) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "triangle";
+    o.frequency.value = 660;
+    g.gain.setValueAtTime(.001, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.12, ctx.currentTime + .01);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .09);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + .1);
+  } catch (e) {}
+}
+function loadLocal() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (d && Array.isArray(d.items)) return d;
+  } catch (e) {}
+  return {
+    items: [
+      { id: uid(), name: "地鼠1", count: 0, icon: "white.png", logs: {} },
+      { id: uid(), name: "地鼠2", count: 0, icon: "green.png", logs: {} }
+    ],
+    sound: localStorage.getItem(SOUND_KEY) !== "0"
+  };
+}
+function saveLocal() {
+  localStorage.setItem(KEY, JSON.stringify(local));
+  localStorage.setItem(SOUND_KEY, local.sound === false ? "0" : "1");
+}
+function blankState() {
+  return { items: [] };
+}
+function normalize(s) {
+  if (!s || !Array.isArray(s.items)) return blankState();
   s.items = s.items.map(it => ({
-    id: String(it.id || Math.random().toString(36).slice(2)),
-    name: String(it.name || "计数项"),
-    skin: SKINS.includes(it.skin) ? it.skin : "white",
-    total: Number(it.total) || 0,
-    days: it.days && typeof it.days === "object" ? it.days : {}
+    id: String(it.id || uid()),
+    name: String(it.name || "项目"),
+    count: Number(it.count || 0),
+    icon: String(it.icon || "white.png"),
+    logs: it.logs && typeof it.logs === "object" ? it.logs : {}
   }));
   return s;
 }
-
-function load() {
-  try { return normalizeState(JSON.parse(localStorage.getItem(KEY))); }
-  catch { return normalizeState(null); }
+function findItem(s, id) {
+  return s.items.find(x => x.id === id);
 }
-function save() {
-  localStorage.setItem(KEY, JSON.stringify(data));
-  render();
+function addLog(it, n) {
+  const d = today();
+  it.logs[d] = (it.logs[d] || 0) + n;
+  it.count = Math.max(0, it.count + n);
 }
-
-function beep() {
-  if (!soundOn) return;
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = "sine";
-    o.frequency.setValueAtTime(620, audioCtx.currentTime);
-    o.frequency.exponentialRampToValueAtTime(520, audioCtx.currentTime + .16);
-    g.gain.setValueAtTime(.11, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + .18);
-    o.connect(g).connect(audioCtx.destination);
-    o.start();
-    o.stop(audioCtx.currentTime + .19);
-  } catch {}
-}
-
-function toggleSound() {
-  soundOn = !soundOn;
-  localStorage.setItem(SOUND_KEY, soundOn ? "1" : "0");
-  renderSound();
-}
-function renderSound() {
-  document.getElementById("soundBtn").textContent = "声音：" + (soundOn ? "开" : "关");
-}
-
-function addItem() {
-  const name = prompt("计数项名称", "新项目");
-  if (name === null) return;
-  data.items.push({
-    id: Math.random().toString(36).slice(2),
-    name: name.trim() || "新项目",
-    skin: "white",
-    total: 0,
-    days: {}
-  });
-  save();
-}
-
-function editName(id) {
-  const it = data.items.find(x => x.id === id);
-  const v = prompt("修改名称", it.name);
-  if (v !== null) { it.name = v.trim() || it.name; save(); }
-}
-
-function setTotalManual(id) {
-  const it = data.items.find(x => x.id === id);
-  const v = prompt("手动设置总个数（非负整数）", String(it.total));
-  if (v === null) return;
-  const n = Math.floor(Number(v));
-  if (!Number.isFinite(n) || n < 0) { alert("请输入 0 或正整数"); return; }
-
-  const diff = n - it.total;
-  it.total = n;
-  const k = todayKey();
-  it.days[k] = Math.max(0, (it.days[k] || 0) + diff);
-  save();
-}
-
-function setSkin(id, skin) {
-  const it = data.items.find(x => x.id === id);
-  it.skin = skin;
-  save();
-}
-
-function count(id, e) {
-  const it = data.items.find(x => x.id === id);
-  const k = todayKey();
-  it.total++;
-  it.days[k] = (it.days[k] || 0) + 1;
-  beep();
-
-  const imgEl = e.currentTarget;
-  imgEl.classList.add("tap");
-  setTimeout(() => imgEl.classList.remove("tap"), 110);
-
-  const plus = document.createElement("div");
-  plus.className = "plus";
-  plus.textContent = "+1";
-  const r = imgEl.getBoundingClientRect();
-  plus.style.left = (r.left + r.width/2 - 12) + "px";
-  plus.style.top = (r.top + 10) + "px";
-  document.body.appendChild(plus);
-  setTimeout(() => plus.remove(), 700);
-
-  save();
-}
-
-function clearToday(id) {
-  if (!confirm("清零这个项目今天的计数？总数会同步减去今天的数量")) return;
-  const it = data.items.find(x => x.id === id);
-  it.total -= (it.days[todayKey()] || 0);
-  delete it.days[todayKey()];
-  save();
-}
-
-function removeItem(id) {
-  if (!confirm("删除这个计数项？")) return;
-  data.items = data.items.filter(x => x.id !== id);
-  save();
-}
-
-function renderStats() {
-  const tk = todayKey(), mk = monthKey(), yk = yearKey();
-  document.getElementById("todayStat").innerHTML = data.items.map(it =>
-    `<div class="stat-line"><span>${escapeHtml(it.name)}</span><b>${it.days[tk] || 0}</b></div>`).join("") || "暂无";
-  document.getElementById("monthStat").innerHTML = data.items.map(it =>
-    `<div class="stat-line"><span>${escapeHtml(it.name)}</span><b>${Object.entries(it.days).filter(([d])=>d.startsWith(mk)).reduce((a,[,n])=>a+n,0)}</b></div>`).join("") || "暂无";
-  document.getElementById("yearStat").innerHTML = data.items.map(it =>
-    `<div class="stat-line"><span>${escapeHtml(it.name)}</span><b>${Object.entries(it.days).filter(([d])=>d.startsWith(yk)).reduce((a,[,n])=>a+n,0)}</b></div>`).join("") || "暂无";
-  document.getElementById("totalStat").innerHTML = data.items.map(it =>
-    `<div class="stat-line"><span>${escapeHtml(it.name)}</span><b>${it.total}</b></div>`).join("") || "暂无";
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
 function render() {
+  const data = room ? state : local;
   const list = document.getElementById("list");
   list.innerHTML = "";
   data.items.forEach(it => {
     const card = document.createElement("div");
     card.className = "card";
     card.innerHTML = `
-      <div class="card-head">
-        <div class="name">${escapeHtml(it.name)}</div>
-        <button class="mini" onclick="editName('${it.id}')">改名</button>
-      </div>
-      <div class="count">${it.total}</div>
-      <img class="mole" src="${IMG[it.skin]}" alt="${it.skin}" data-id="${it.id}">
-      <div class="skins">
-        ${SKINS.map(s => `<button class="${it.skin===s?'active':''}" onclick="setSkin('${it.id}','${s}')">${s==='white'?'奶白':s==='green'?'绿头巾':'奶橘'}</button>`).join("")}
-      </div>
-      <div class="row">
-        <button onclick="setTotalManual('${it.id}')">改数</button>
-        <button onclick="clearToday('${it.id}')">今日清零</button>
-        <button class="danger" onclick="removeItem('${it.id}')">删除</button>
+      <div class="name"></div>
+      <div class="num"></div>
+      <img alt="图标">
+      <div class="ops">
+        <button class="plus">+1</button>
+        <button class="set">改数</button>
+        <button class="namebtn">改名</button>
+        <button class="iconbtn">换图</button>
+        <button class="day">今日清零</button>
+        <button class="del">删除</button>
       </div>`;
+    card.querySelector(".name").textContent = it.name;
+    card.querySelector(".num").textContent = it.count;
+    const img = card.querySelector("img");
+    img.src = it.icon;
+    img.onclick = () => act(() => { addLog(it, 1); beep(); });
+    card.querySelector(".plus").onclick = () => act(() => { addLog(it, 1); beep(); });
+    card.querySelector(".set").onclick = () => {
+      const v = prompt("设置总数", it.count);
+      if (v === null) return;
+      const n = parseInt(v, 10);
+      if (!Number.isFinite(n) || n < 0) return toast("要填不小于0的数字");
+      act(() => {
+        const diff = n - it.count;
+        addLog(it, diff);
+      }, false);
+    };
+    card.querySelector(".namebtn").onclick = () => {
+      const v = prompt("名字", it.name);
+      if (v && v.trim()) act(() => { it.name = v.trim(); });
+    };
+    card.querySelector(".iconbtn").onclick = () => {
+      const idx = DEFAULT_ICONS.indexOf(it.icon);
+      it.icon = DEFAULT_ICONS[(idx + 1) % DEFAULT_ICONS.length];
+      act(() => {});
+    };
+    card.querySelector(".day").onclick = () => {
+      if (!confirm("只把今天这一项归零，总数相应减少？")) return;
+      act(() => {
+        const used = it.logs[today()] || 0;
+        addLog(it, -used);
+      });
+    };
+    card.querySelector(".del").onclick = () => {
+      if (!confirm("删除这个项目？")) return;
+      act(() => {
+        const cur = room ? state : local;
+        cur.items = cur.items.filter(x => x.id !== it.id);
+      });
+    };
     list.appendChild(card);
   });
-  list.querySelectorAll(".mole").forEach(img => {
-    img.addEventListener("click", e => count(img.dataset.id, e));
+  document.getElementById("soundBtn").textContent = "声音：" + (local.sound === false ? "关" : "开");
+  renderStats(data);
+  document.getElementById("roomState").textContent = room ? "已连接 " + room : "未加入";
+  document.getElementById("shareNo").classList.toggle("hidden", !!room);
+  document.getElementById("shareYes").classList.toggle("hidden", !room);
+  if (room) {
+    document.getElementById("roomCode").textContent = room;
+    const link = location.origin + location.pathname + "#room=" + room;
+    document.getElementById("roomLink").textContent = link;
+  }
+}
+function renderStats(data) {
+  const sum = pred => data.items.reduce((a, it) => {
+    let v = 0;
+    Object.keys(it.logs).forEach(d => { if (pred(d)) v += it.logs[d]; });
+    return a + v;
+  }, 0);
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  document.getElementById("statDay").textContent = sum(x => x === today());
+  document.getElementById("statMonth").textContent = sum(x => x.startsWith(y + "-" + m));
+  document.getElementById("statYear").textContent = sum(x => x.startsWith(String(y)));
+}
+function localMutate(fn) {
+  fn();
+  saveLocal();
+  render();
+}
+async function act(fn, retry = true) {
+  if (!room) {
+    localMutate(fn);
+    return;
+  }
+  if (!state) return toast("正在连接房间");
+  const base = JSON.parse(JSON.stringify(state));
+  fn();
+  render();
+  await commit(base, retry);
+}
+async function commit(base, retry) {
+  if (pushing) { queued = true; return; }
+  pushing = true;
+  try {
+    for (let i = 0; i < (retry ? 5 : 1); i++) {
+      const payload = { state: state, version: version };
+      const { data, error } = await sb.from("mole_rooms")
+        .update({ state: payload.state, version: version + 1, updated_at: new Date().toISOString() })
+        .eq("room_code", room)
+        .eq("version", version)
+        .select("version")
+        .single();
+      if (!error) {
+        version = data.version;
+        return;
+      }
+      if (!retry || i === 4) {
+        toast("刚被别人改过，已刷新");
+        await pull();
+        return;
+      }
+      await pull();
+      if (!state) return;
+      const next = JSON.parse(JSON.stringify(state));
+      const changed = mergeState(base, next);
+      state = next;
+      render();
+      await new Promise(r => setTimeout(r, 180));
+    }
+  } finally {
+    pushing = false;
+    if (queued) { queued = false; commit(base, retry); }
+  }
+}
+function mergeState(base, cloud) {
+  // 简单字段合并：计数/日志以云端最新为准，名称图标等保留本机刚改
+  const map = {};
+  cloud.items.forEach(it => map[it.id] = it);
+  state.items.forEach(it => {
+    const old = base.items.find(x => x.id === it.id);
+    if (map[it.id] && old) {
+      if (it.name !== old.name) map[it.id].name = it.name;
+      if (it.icon !== old.icon) map[it.id].icon = it.icon;
+    }
   });
-  renderSound();
-  renderStats();
+  cloud.items = Object.values(map);
+  return cloud;
 }
-
-function showTab(t) {
-  document.getElementById("tabCount").classList.toggle("active", t==="count");
-  document.getElementById("tabStat").classList.toggle("active", t==="stat");
-  document.getElementById("viewCount").classList.toggle("hidden", t!=="count");
-  document.getElementById("viewStat").classList.toggle("hidden", t!=="stat");
+async function pull() {
+  const { data, error } = await sb.from("mole_rooms")
+    .select("state,version")
+    .eq("room_code", room)
+    .single();
+  if (error || !data) {
+    toast("房间读取失败");
+    return false;
+  }
+  state = normalize(data.state);
+  version = data.version;
+  render();
+  return true;
 }
-
-function backupData() {
-  const choice = prompt("输入 1 导出备份，2 导入恢复", "1");
+async function createRoom() {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  state = blankState();
+  state.items = [
+    { id: uid(), name: "地鼠1", count: 0, icon: "white.png", logs: {} },
+    { id: uid(), name: "地鼠2", count: 0, icon: "green.png", logs: {} }
+  ];
+  const { error } = await sb.from("mole_rooms")
+    .insert({ room_code: code, state: state, version: 1 });
+  if (error) return toast("创建失败：" + error.message);
+  room = code;
+  version = 1;
+  subscribe();
+  render();
+}
+async function joinRoom(code) {
+  code = String(code || "").trim();
+  if (!/^\d{6}$/.test(code)) return toast("房间码是6位数字");
+  room = code;
+  if (!await pull()) { room = null; return; }
+  subscribe();
+  render();
+}
+function subscribe() {
+  if (channel) sb.removeChannel(channel);
+  channel = sb.channel("mole_" + room)
+    .on("postgres_changes", {
+      event: "UPDATE", schema: "public", table: "mole_rooms", filter: "room_code=eq." + room
+    }, async p => {
+      if (p.new.version !== version) await pull();
+    })
+    .subscribe();
+}
+function leave() {
+  if (confirm("退出共享？本机单机数据不会丢。")) {
+    if (channel) sb.removeChannel(channel);
+    room = null; state = null;
+    render();
+  }
+}
+function addItem() {
+  const name = prompt("新项目名字", "新地鼠");
+  if (!name) return;
+  act(() => {
+    const cur = room ? state : local;
+    cur.items.push({ id: uid(), name: name.trim(), count: 0, icon: DEFAULT_ICONS[cur.items.length % DEFAULT_ICONS.length], logs: {} });
+  });
+}
+document.getElementById("createRoom").onclick = createRoom;
+document.getElementById("joinRoom").onclick = () => joinRoom(document.getElementById("roomInput").value);
+document.getElementById("leaveRoom").onclick = leave;
+document.getElementById("copyLink").onclick = async () => {
+  const link = location.origin + location.pathname + "#room=" + room;
+  try { await navigator.clipboard.writeText(link); toast("已复制"); }
+  catch (e) { prompt("复制链接", link); }
+};
+document.getElementById("addItem").onclick = addItem;
+document.getElementById("addItemTop").onclick = addItem;
+document.getElementById("soundBtn").onclick = () => {
+  local.sound = local.sound === false ? true : false;
+  saveLocal(); render();
+};
+document.getElementById("tabCount").onclick = () => {
+  document.getElementById("tabCount").classList.add("on");
+  document.getElementById("tabStat").classList.remove("on");
+  document.getElementById("pageCount").classList.remove("hidden");
+  document.getElementById("pageStat").classList.add("hidden");
+};
+document.getElementById("tabStat").onclick = () => {
+  document.getElementById("tabStat").classList.add("on");
+  document.getElementById("tabCount").classList.remove("on");
+  document.getElementById("pageStat").classList.remove("hidden");
+  document.getElementById("pageCount").classList.add("hidden");
+};
+document.getElementById("backupBtn").onclick = () => {
+  const choice = prompt("输入：1 导出备份，2 恢复备份", "1");
   if (choice === "1") {
-    const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+    const blob = new Blob([JSON.stringify(local, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "打地鼠备份.json";
+    a.download = "mole-backup.json";
     a.click();
   } else if (choice === "2") {
     document.getElementById("importFile").click();
   }
-}
-document.getElementById("importFile").addEventListener("change", e => {
+};
+document.getElementById("importFile").onchange = e => {
   const f = e.target.files[0];
   if (!f) return;
   const r = new FileReader();
   r.onload = () => {
     try {
-      data = normalizeState(JSON.parse(r.result));
-      save();
-      alert("恢复成功");
-    } catch { alert("文件不对"); }
+      local = JSON.parse(r.result);
+      saveLocal();
+      render();
+      toast("恢复完成");
+    } catch (err) { toast("文件不对"); }
   };
   r.readAsText(f);
-});
-
-const manifest = {
-  name: "打地鼠计数器",
-  short_name: "打地鼠",
-  display: "standalone",
-  start_url: "./",
-  scope: "./",
-  icons: [{ src: "./apple-touch-icon.png", sizes: "180x180", type: "image/png" }]
 };
-const manifestUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], {type:"application/manifest+json"}));
-const link = document.createElement("link");
-link.rel = "manifest";
-link.href = manifestUrl;
-document.head.appendChild(link);
 
+const m = location.hash.match(/room=(\d{6})/);
 render();
+if (m) joinRoom(m[1]);
 </script>
-const SUPABASE_URL = https://gpvbrwchvcepjoidseif.supabase.co;
-const SUPABASE_PUBLISHABLE_KEY = sb_publishable_7xJS0I9EDwanAW4xL-9Tfw_76rdgWiQ;
 </body>
 </html>
