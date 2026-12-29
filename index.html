@@ -62,7 +62,6 @@ button:active { transform: scale(.97); }
 .stat-item-row:last-child{border-bottom:none;}
 .stat-label{flex:1;font-weight:600;}
 .stat-val{min-width:44px;text-align:right;font-weight:bold;font-size:17px;}
-.stat-total{margin-top:10px;padding-top:8px;border-top:2px solid #e9ddc5;font-weight:bold;}
 .hidden { display:none !important; }
 .toast {
   position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
@@ -103,7 +102,6 @@ button:active { transform: scale(.97); }
     <div>每个项目可单独换图标</div>
     <div class="row" style="margin-top:8px">
       <button id="soundBtn">声音：开</button>
-      <button id="addItemTop">+ 新增计数项</button>
     </div>
   </div>
   <button class="green" id="addItem">+ 新增计数项</button>
@@ -130,6 +128,7 @@ const SUPABASE_URL = "https://gpvbrwchvcepjoidseif.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_7xJS0I9EDwanAW4xL-9Tfw_76rdgWiQ";
 const KEY = "moleCounterData";
 const SOUND_KEY = "moleSoundOn";
+const LAST_ROOM_KEY = "moleLastRoom";
 const DEFAULT_ICONS = ["white.png", "green.png", "orange.png"];
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let local = loadLocal();
@@ -139,14 +138,23 @@ let version = 1;
 let pushing = false;
 let queued = false;
 let channel = null;
+
 function uid() {
   return Math.random().toString(36).slice(2, 10);
 }
-function today() {
-  return new Date().toISOString().slice(0, 10);
+function pad(n) {
+  return String(n).padStart(2, "0");
 }
-function now() {
-  return Date.now();
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+function monthPrefix() {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+}
+function yearPrefix() {
+  return String(new Date().getFullYear());
 }
 function toast(msg) {
   const t = document.getElementById("toast");
@@ -200,9 +208,6 @@ function normalize(s) {
     logs: it.logs && typeof it.logs === "object" ? it.logs : {}
   }));
   return s;
-}
-function findItem(s, id) {
-  return s.items.find(x => x.id === id);
 }
 function addLog(it, n) {
   const d = today();
@@ -281,16 +286,7 @@ function render() {
   }
 }
 
-// =========重写按项目分开统计函数=========
 function renderStats(data) {
-  const nowDate = new Date();
-  const y = nowDate.getFullYear();
-  const m = String(nowDate.getMonth() + 1).padStart(2, "0");
-  const todayStr = today();
-  const monthPrefix = `${y}-${m}`;
-  const yearPrefix = String(y);
-
-  // 计算单个item在筛选条件下总和
   function getItemSum(item, predicateFn){
     let s = 0;
     Object.keys(item.logs).forEach(d=>{
@@ -298,30 +294,21 @@ function renderStats(data) {
     })
     return s;
   }
-
-  // 渲染一块统计区域
   function renderBlock(selector, pred){
     const wrap = document.querySelector(selector);
     let html = "";
-    let totalAll = 0;
     data.items.forEach(it=>{
       const val = getItemSum(it, pred);
-      totalAll += val;
       html += `<div class="stat-item-row">
         <span class="stat-label">${escapeHtml(it.name)}</span>
         <span class="stat-val">${val}</span>
       </div>`;
     })
-    html += `<div class="stat-item-row stat-total">
-        <span class="stat-label">合计</span>
-        <span class="stat-val">${totalAll}</span>
-    </div>`;
     wrap.innerHTML = html;
   }
-
-  renderBlock("#statDay", d=> d === todayStr);
-  renderBlock("#statMonth", d=> d.startsWith(monthPrefix));
-  renderBlock("#statYear", d=> d.startsWith(yearPrefix));
+  renderBlock("#statDay", d=> d === today());
+  renderBlock("#statMonth", d=> d.startsWith(monthPrefix()));
+  renderBlock("#statYear", d=> d.startsWith(yearPrefix()));
 }
 function escapeHtml(str){
   return String(str)
@@ -371,7 +358,7 @@ async function commit(base, retry) {
       await pull();
       if (!state) return;
       const next = JSON.parse(JSON.stringify(state));
-      const changed = mergeState(base, next);
+      mergeState(base, next);
       state = next;
       render();
       await new Promise(r => setTimeout(r, 180));
@@ -382,7 +369,6 @@ async function commit(base, retry) {
   }
 }
 function mergeState(base, cloud) {
-  // 简单字段合并：计数/日志以云端最新为准，名称图标等保留本机刚改
   const map = {};
   cloud.items.forEach(it => map[it.id] = it);
   state.items.forEach(it => {
@@ -420,6 +406,7 @@ async function createRoom() {
     .insert({ room_code: code, state: state, version: 1 });
   if (error) return toast("创建失败：" + error.message);
   room = code;
+  localStorage.setItem(LAST_ROOM_KEY, room);
   version = 1;
   subscribe();
   render();
@@ -428,7 +415,12 @@ async function joinRoom(code) {
   code = String(code || "").trim();
   if (!/^\d{6}$/.test(code)) return toast("房间码是6位数字");
   room = code;
-  if (!await pull()) { room = null; return; }
+  if (!await pull()) {
+    room = null;
+    localStorage.removeItem(LAST_ROOM_KEY);
+    return;
+  }
+  localStorage.setItem(LAST_ROOM_KEY, room);
   subscribe();
   render();
 }
@@ -446,6 +438,7 @@ function leave() {
   if (confirm("退出共享？本机单机数据不会丢。")) {
     if (channel) sb.removeChannel(channel);
     room = null; state = null;
+    localStorage.removeItem(LAST_ROOM_KEY);
     render();
   }
 }
@@ -454,7 +447,13 @@ function addItem() {
   if (!name) return;
   act(() => {
     const cur = room ? state : local;
-    cur.items.push({ id: uid(), name: name.trim(), count: 0, icon: DEFAULT_ICONS[cur.items.length % DEFAULT_ICONS.length], logs: {} });
+    cur.items.push({
+      id: uid(),
+      name: name.trim(),
+      count: 0,
+      icon: DEFAULT_ICONS[cur.items.length % DEFAULT_ICONS.length],
+      logs: {}
+    });
   });
 }
 document.getElementById("createRoom").onclick = createRoom;
@@ -462,11 +461,14 @@ document.getElementById("joinRoom").onclick = () => joinRoom(document.getElement
 document.getElementById("leaveRoom").onclick = leave;
 document.getElementById("copyLink").onclick = async () => {
   const link = location.origin + location.pathname + "#room=" + room;
-  try { await navigator.clipboard.writeText(link); toast("已复制"); }
-  catch (e) { prompt("复制链接", link); }
+  try {
+    await navigator.clipboard.writeText(link);
+    toast("已复制");
+  } catch (e) {
+    prompt("复制链接", link);
+  }
 };
 document.getElementById("addItem").onclick = addItem;
-document.getElementById("addItemTop").onclick = addItem;
 document.getElementById("soundBtn").onclick = () => {
   local.sound = local.sound === false ? true : false;
   saveLocal(); render();
@@ -505,13 +507,23 @@ document.getElementById("importFile").onchange = e => {
       saveLocal();
       render();
       toast("恢复完成");
-    } catch (err) { toast("文件不对"); }
+    } catch (err) {
+      toast("文件不对");
+    }
   };
   r.readAsText(f);
 };
-const m = location.hash.match(/room=(\d{6})/);
+
 render();
-if (m) joinRoom(m[1]);
+const m = location.hash.match(/room=(\d{6})/);
+if (m) {
+  joinRoom(m[1]);
+} else {
+  const savedRoom = localStorage.getItem(LAST_ROOM_KEY);
+  if (savedRoom && /^\d{6}$/.test(savedRoom)) {
+    joinRoom(savedRoom);
+  }
+}
 </script>
 </body>
 </html>
