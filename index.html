@@ -62,6 +62,20 @@ button:active { transform: scale(.97); }
 .stat-item-row:last-child{border-bottom:none;}
 .stat-label{flex:1;font-weight:600;}
 .stat-val{min-width:44px;text-align:right;font-weight:bold;font-size:17px;}
+.stat-input-row{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin:8px 0 12px;
+}
+.stat-input-row input{
+  padding:8px;
+  border:1px solid #d6c7aa;
+  border-radius:10px;
+  font-size:15px;
+  flex:1;
+  min-width:90px;
+}
 .hidden { display:none !important; }
 .toast {
   position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
@@ -119,6 +133,18 @@ button:active { transform: scale(.97); }
   <div class="stats">
     <h3>本年</h3>
     <div id="statYear"></div>
+  </div>
+
+  <div class="stats">
+    <h3>自定义查询</h3>
+    <div class="hint">某天格式：2026‑12‑30｜某月：2026‑12｜某年：2026</div>
+    <div class="stat-input-row">
+      <input id="inputDay" placeholder="某天">
+      <input id="inputMonth" placeholder="某月">
+      <input id="inputYear" placeholder="某年">
+      <button id="btnQuery">查询</button>
+    </div>
+    <div id="statCustom"></div>
   </div>
 </div>
 <input type="file" id="importFile" accept="application/json" class="hidden">
@@ -286,30 +312,63 @@ function render() {
   }
 }
 
-function renderStats(data) {
-  function getItemSum(item, predicateFn){
-    let s = 0;
-    Object.keys(item.logs).forEach(d=>{
-      if(predicateFn(d)) s += item.logs[d];
-    })
-    return s;
-  }
-  function renderBlock(selector, pred){
-    const wrap = document.querySelector(selector);
-    let html = "";
-    data.items.forEach(it=>{
-      const val = getItemSum(it, pred);
-      html += `<div class="stat-item-row">
-        <span class="stat-label">${escapeHtml(it.name)}</span>
-        <span class="stat-val">${val}</span>
-      </div>`;
-    })
-    wrap.innerHTML = html;
-  }
-  renderBlock("#statDay", d=> d === today());
-  renderBlock("#statMonth", d=> d.startsWith(monthPrefix()));
-  renderBlock("#statYear", d=> d.startsWith(yearPrefix()));
+function getItemSum(item, predicateFn){
+  let s = 0;
+  Object.keys(item.logs).forEach(d=>{
+    if(predicateFn(d)) s += item.logs[d];
+  })
+  return s;
 }
+function renderBlock(data, selector, pred){
+  const wrap = document.querySelector(selector);
+  let html = "";
+  data.items.forEach(it=>{
+    const val = getItemSum(it, pred);
+    html += `<div class="stat-item-row">
+      <span class="stat-label">${escapeHtml(it.name)}</span>
+      <span class="stat-val">${val}</span>
+    </div>`;
+  })
+  wrap.innerHTML = html;
+}
+
+function renderStats(data) {
+  renderBlock(data,"#statDay", d=> d === today());
+  renderBlock(data,"#statMonth", d=> d.startsWith(monthPrefix()));
+  renderBlock(data,"#statYear", d=> d.startsWith(yearPrefix()));
+}
+
+function runCustomQuery(){
+  const data = room ? state : local;
+  const inDay = document.getElementById("inputDay").value.trim();
+  const inMonth = document.getElementById("inputMonth").value.trim();
+  const inYear = document.getElementById("inputYear").value.trim();
+  let pred;
+  if(inDay){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(inDay)){
+      toast("某天格式应为：2026‑12‑30");
+      return;
+    }
+    pred = d=> d === inDay;
+  }else if(inMonth){
+    if(!/^\d{4}-\d{2}$/.test(inMonth)){
+      toast("某月格式应为：2026‑12");
+      return;
+    }
+    pred = d=> d.startsWith(inMonth);
+  }else if(inYear){
+    if(!/^\d{4}$/.test(inYear)){
+      toast("某年格式应为：2026");
+      return;
+    }
+    pred = d=> d.startsWith(inYear);
+  }else{
+    toast("请填写某天 / 某月 / 某年其中一项");
+    return;
+  }
+  renderBlock(data,"#statCustom",pred);
+}
+
 function escapeHtml(str){
   return String(str)
     .replaceAll("&","&amp;")
@@ -485,6 +544,7 @@ document.getElementById("tabStat").onclick = () => {
   document.getElementById("pageStat").classList.remove("hidden");
   document.getElementById("pageCount").classList.add("hidden");
 };
+document.getElementById("btnQuery").onclick = runCustomQuery;
 document.getElementById("backupBtn").onclick = () => {
   const choice = prompt("输入：1 导出备份，2 恢复备份", "1");
   if (choice === "1") {
