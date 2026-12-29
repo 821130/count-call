@@ -137,11 +137,11 @@ button:active { transform: scale(.97); }
 
   <div class="stats">
     <h3>自定义查询</h3>
-    <div class="hint">某天格式：2026‑12‑30｜某月：2026‑12｜某年：2026</div>
+    <div class="hint">只填一项，点查询；日期/年月会弹出选择器</div>
     <div class="stat-input-row">
-      <input id="inputDay" placeholder="某天">
-      <input id="inputMonth" placeholder="某月">
-      <input id="inputYear" placeholder="某年">
+      <input id="inputDay" type="date" placeholder="选择某日">
+      <input id="inputMonth" type="month" placeholder="选择某月">
+      <input id="inputYear" placeholder="某年，例：2026">
       <button id="btnQuery">查询</button>
     </div>
     <div id="statCustom"></div>
@@ -344,26 +344,19 @@ function runCustomQuery(){
   const inMonth = document.getElementById("inputMonth").value.trim();
   const inYear = document.getElementById("inputYear").value.trim();
   let pred;
+
   if(inDay){
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(inDay)){
-      toast("某天格式应为：2026‑12‑30");
-      return;
-    }
     pred = d=> d === inDay;
   }else if(inMonth){
-    if(!/^\d{4}-\d{2}$/.test(inMonth)){
-      toast("某月格式应为：2026‑12");
-      return;
-    }
     pred = d=> d.startsWith(inMonth);
   }else if(inYear){
     if(!/^\d{4}$/.test(inYear)){
-      toast("某年格式应为：2026");
+      toast("年份请输入4位数字，例：2026");
       return;
     }
     pred = d=> d.startsWith(inYear);
   }else{
-    toast("请填写某天 / 某月 / 某年其中一项");
+    toast("请选择某日 / 某月 或填写某年");
     return;
   }
   renderBlock(data,"#statCustom",pred);
